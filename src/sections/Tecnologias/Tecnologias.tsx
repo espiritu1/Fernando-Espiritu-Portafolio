@@ -36,6 +36,11 @@ const herramientas: Tech[] = [
 	{ icon: GitHub, label: 'GitHub', glow: '#ffffff' },
 ];
 
+const allTechs: Tech[] = [...lenguajes, ...frameworks, ...herramientas];
+
+const COPIES = 2;
+const REPEAT = 2;
+
 function TechIcon({ icon: Icon, label, glow }: Tech) {
 	return (
 		<figure className="flex flex-col items-center">
@@ -43,47 +48,39 @@ function TechIcon({ icon: Icon, label, glow }: Tech) {
 				className="size-15"
 				style={{ filter: `drop-shadow(0 4px 20px ${glow}8f)` }}
 			/>
-			<figcaption className="pt-3">{label}</figcaption>
+			<figcaption className="pt-3 whitespace-nowrap">{label}</figcaption>
 		</figure>
 	);
 }
 
-interface TechGroupProps {
-	title: string;
-	items: Tech[];
-	direction: 'left' | 'right';
-	speedSeconds: number;
-	delaySeconds: number;
-}
-
-function TechGroup({ title, items, direction, speedSeconds, delaySeconds }: TechGroupProps) {
-	const animationName = direction === 'right' ? 'slide-right' : 'slide-left';
+function TechMarquee({ items }: { items: Tech[] }) {
+	// One half is the full list repeated enough times to fill the viewport.
+	const half = Array.from({ length: REPEAT }, () => items).flat();
 
 	return (
-		<div>
-			<h3 className="text-lg font-semibold font-heading text-kanagawa-primary text-left ml-24">
-				{title}
-			</h3>
-			<div
-				className="overflow-hidden pt-8"
-				style={{
-					containerType: 'inline-size',
-					maskImage:
-						'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-					WebkitMaskImage:
-						'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
-				}}
-			>
-				<div
-					className="flex justify-start sm:justify-center gap-6 sm:gap-12"
-					style={{
-						animation: `${animationName} ${speedSeconds}s ease-in-out ${delaySeconds}s infinite`,
-					}}
-				>
-					{items.map(item => (
-						<TechIcon key={item.label} {...item} />
-					))}
-				</div>
+		<div
+			className="overflow-hidden py-8"
+			style={{
+				maskImage:
+					'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+				WebkitMaskImage:
+					'linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%)',
+			}}
+		>
+			<div className="flex w-max animate-marquee hover:[animation-play-state:paused] motion-reduce:[animation-play-state:paused]">
+				{Array.from({ length: COPIES }, (_, copy) => (
+					<ul
+						key={copy}
+						aria-hidden={copy === 1}
+						className="flex shrink-0 items-center gap-18 pr-18"
+					>
+						{half.map((item, index) => (
+							<li key={`${item.label}-${index}`} className="shrink-0">
+								<TechIcon {...item} />
+							</li>
+						))}
+					</ul>
+				))}
 			</div>
 		</div>
 	);
@@ -103,29 +100,7 @@ export const Tecnologias = () => {
 				Tecnologías
 			</h2>
 
-			<div className="flex flex-col gap-12 pt-8">
-<TechGroup
-	title="Lenguajes"
-	items={lenguajes}
-	direction="left"
-	speedSeconds={12}
-	delaySeconds={0}
-/>
-<TechGroup
-	title="Frameworks"
-	items={frameworks}
-	direction="left"
-	speedSeconds={12}
-	delaySeconds={-6}
-/>
-				<TechGroup
-					title="Herramientas"
-					items={herramientas}
-					direction="right"
-					speedSeconds={12}
-					delaySeconds={-4}
-				/>
-			</div>
+			<TechMarquee items={allTechs} />
 		</section>
 	);
 };
