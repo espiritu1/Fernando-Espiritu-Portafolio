@@ -32,3 +32,6 @@ dist-ssr
 
 # Windows artifacts
 *:Zone.Identifier
+
+# Personal job application drafts (not published)
+job-applications/
